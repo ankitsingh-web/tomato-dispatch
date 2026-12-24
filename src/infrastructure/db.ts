@@ -4,8 +4,8 @@ import { env } from '../config/env.ts';
 export const db = new pg.Pool({ connectionString: env.DATABASE_URL, max: 10 });
 db.on('error', err => console.error('Idle database connection failed', err));
 
-export async function transaction<T>(work: (client: PoolClient) => Promise<T>): Promise<T> {
-  const client = await db.connect();
+export async function transaction<T>(work: (client: PoolClient) => Promise<T>, pool: pg.Pool = db): Promise<T> {
+  const client = await pool.connect();
   try {
     await client.query('BEGIN');
     const result = await work(client);

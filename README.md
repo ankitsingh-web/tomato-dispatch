@@ -7,7 +7,8 @@ Scalable food delivery backend with concurrent rider dispatch, real-time trackin
 Use Node.js 22.18+ (Node 24 recommended).
 
 ```bash
-npm install
+npm ci
+docker compose up -d
 cp .env.example .env
 npm run dev
 npm test

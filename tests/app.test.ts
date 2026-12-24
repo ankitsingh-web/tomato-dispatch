@@ -1,7 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { createApp } from '../src/app.ts';
+process.env.DATABASE_URL ??= 'postgresql://localhost/tomato';
+process.env.REDIS_URL ??= 'redis://localhost:6379';
+process.env.JWT_SECRET ??= 'test-secret-only-at-least-32-characters';
+process.env.PAYMENT_WEBHOOK_SECRET ??= 'test-payment-secret';
+const { createApp } = await import('../src/app.ts');
 
 test('health and unknown endpoints use the expected response format', async () => {
   const server = createApp().listen(0);

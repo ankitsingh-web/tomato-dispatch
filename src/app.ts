@@ -1,4 +1,6 @@
 import express from 'express';
+import swaggerUi from 'swagger-ui-express';
+import { openapi } from './shared/openapi.ts';
 import { trackingRouter } from './modules/tracking/router.ts';
 import { supportRouter } from './modules/support/router.ts';
 import { ridersRouter } from './modules/riders/router.ts';
@@ -11,6 +13,8 @@ import { errorHandler, notFound } from './middleware/errors.ts';
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
+  app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapi));
+  app.get('/openapi.json', (_req,res)=>res.json(openapi));
   app.use('/api/payments', paymentRouter);
   app.use(express.json({ limit: '128kb' }));
   app.get('/health', (_req, res) => res.json({ status: 'ok' }));

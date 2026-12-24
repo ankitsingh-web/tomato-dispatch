@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: tomato-dispatch
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev --no-audit --no-fund && npm run typecheck
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.14.0
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: tomato-dispatch-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: tomato-dispatch-cache
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PAYMENT_WEBHOOK_SECRET
+        sync: false
+      - key: ENABLE_EVAL_ACTORS
+        value: "true"
+  - type: keyvalue
+    name: tomato-dispatch-cache
+    plan: free
+    region: singapore
+    ipAllowList: []
+    maxmemoryPolicy: noeviction
+databases:
+  - name: tomato-dispatch-db
+    plan: free
+    region: singapore
+    ipAllowList: []

@@ -17,6 +17,10 @@ test('health and unknown endpoints use the expected response format', async () =
     const health = await fetch(base + '/health');
     assert.equal(health.status, 200);
     assert.deepEqual(await health.json(), { status: 'ok' });
+    const docs = await fetch(base + '/docs');
+    assert.equal(docs.status, 200);
+    const spec = await (await fetch(base + '/openapi.json')).json();
+    assert(spec.paths['/api/orders/{id}/track']);
     const missing = await fetch(base + '/missing');
     assert.equal(missing.status, 404);
     assert.deepEqual(await missing.json(), { error: { code: 'NOT_FOUND', message: 'Endpoint not found' } });

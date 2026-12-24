@@ -165,25 +165,25 @@ A local synthetic run against PostgreSQL 19 beta and Redis 7.2.7 completed 300/3
 
 ## Deployment
 
-A Dockerfile, local Docker Compose and all-free Render blueprint are included. In Render, connect the public GitHub repository as a Blueprint and confirm that every resource shows the Free plan before deploying. The blueprint provisions a Node web service, a private PostgreSQL database and a private Redis-compatible Key Value instance, with generated connection strings and JWT secret. Enter the evaluation payment secret when prompted. No payment method or upgrade is necessary for the intended free evaluation setup; free workspace quotas must be available.
+A Dockerfile, local Docker Compose and all-free Render blueprint are included. In Render, connect the public GitHub repository as a Blueprint and confirm that every resource shows the Free plan before deploying. The blueprint provisions a Node web service and a private Redis-compatible Key Value instance, with generated Redis connection string and JWT secret. Create a separate Neon PostgreSQL database on its free plan and supply both Neon connection strings and the evaluation payment secret when prompted. The blueprint does not provision an expiring Render PostgreSQL instance. No payment method or upgrade is necessary for the intended free evaluation setup; free workspace quotas must be available.
 
-The Render Free Postgres database expires after 30 days, and the free Key Value store is nonpersistent. Export data before expiration if needed, and do not use this configuration for long-term or production deployment. For longer-lived development, point the API at a separate free PostgreSQL provider and compatible Redis 7+ service if available. Set:
+The free Render Key Value store is nonpersistent. The original Render Free Postgres resource, if already created, expires after 30 days and is no longer required by the blueprint. Export any needed data before expiration. This free configuration is intended for evaluation, not production. Set:
 
-- `DATABASE_URL`, `REDIS_URL` (use TLS URLs if required by your provider)
+- `NEON_DATABASE_URL`, `NEON_DATABASE_URL_UNPOOLED`, `REDIS_URL` on the Render deployment (or `DATABASE_URL` for standalone PostgreSQL/local development)
 - `JWT_SECRET` (random 32+ characters)
 - `PAYMENT_WEBHOOK_SECRET` (evaluator's specified value)
 - `ENABLE_EVAL_ACTORS=true` during evaluation, then false
 - `OFFER_TIMEOUT_SECONDS=30`, `RIDER_OFFLINE_SECONDS=60` (defaults)
 - optional Gemini credentials/model, only within the chosen free quota
 
-### Using Neon instead of the expiring Render PostgreSQL database
+### Configuring Neon PostgreSQL
 
 Keep the existing API service and Redis instance. In the Neon console, choose your project, branch, database and role, then copy the PostgreSQL connection string with pooling enabled. Copy the second string with pooling disabled (direct connection). In the Render web service's Environment settings, add both variables together:
 
 - `NEON_DATABASE_URL`: pooled Neon PostgreSQL connection string (application queries).
 - `NEON_DATABASE_URL_UNPOOLED`: direct Neon PostgreSQL connection string (startup migrations).
 
-Preserve the TLS parameters provided by Neon and never commit these credentials. The Neon pair takes precedence over the original `DATABASE_URL`; without it, the original Render/local configuration still works. Deploy the service and verify `/health` and a fresh evaluation flow. The application applies its checked-in migrations to a new database at startup, but does not copy existing rows. Back up/transfer existing data if necessary; retain the original database until the switch has been verified. The API URL stays unchanged. Neon free-tier quotas and provider availability still apply. The connection override and direct-migration path passed all 10 local backend tests using PostgreSQL and Redis; hosted Neon verification is a separate deployment step.
+Preserve the TLS parameters provided by Neon and never commit these credentials. The Neon pair takes precedence over the original `DATABASE_URL`; without it, the original Render/local configuration still works. Deploy the service and verify `/health` and a fresh evaluation flow. The application applies its checked-in migrations to a new database at startup, but does not copy existing rows. Back up/transfer existing data if necessary. The old Render database definition has been removed from the blueprint without deleting the original database. The API URL stays unchanged. Neon free-tier quotas and provider availability still apply. The connection override and direct-migration path passed all 10 local backend tests using PostgreSQL and Redis; the hosted Neon deployment also passed a one-rider, one-order simulation in 4.454 seconds, with the delivered order confirmed in Neon and both migrations applied.
 
 No paid API or external routing service is required. Free web instances can sleep after 15 minutes without inbound traffic, have usage limits and do not provide a production SLA. On restart, the database outbox reconciler repairs missing dispatch jobs; riders must ping again after volatile Redis data loss. If an evaluator needs continuous availability, use a permitted hosting plan or schedule evaluation during active testing. The provided architecture is deploy-ready, but a specific hosted instance still needs database/Redis accounts and configuration.
 
@@ -224,11 +224,11 @@ Then send that email/password to `POST /api/auth/login`. Roles customer, restaur
 | G1/G2 integration tests and load simulator | 10/10 local tests passed after Neon configuration support; 100 riders and 300 deliveries in 17.158 seconds locally |
 | Bonus | Redis rate limiting implemented; optimized route batching and surge assignment not implemented |
 
-The public deployment passed a synthetic checkout → payment → READY → rider offer acceptance → pickup → SSE/support → delivery flow. The 300-order benchmark is local, not a hosted capacity guarantee. The initial free Render database expires before 31 January if deployed on 25 December. The Neon configuration above provides an alternative to the expiring database; the replacement deployment must still be verified. Render and Neon free-tier cold starts and quotas remain.
+The public deployment passed a synthetic checkout → payment → READY → rider offer acceptance → pickup → SSE/support → delivery flow. The 300-order benchmark is local, not a hosted capacity guarantee. The initial free Render database expires before 31 January if deployed on 25 December. The live API now uses Neon PostgreSQL instead of the expiring Render database; the database switch, migrations, API health, and a one-order delivery were verified on 25 December 2026. Render and Neon free-tier cold starts and quotas remain.
 
 ## AI usage log
 
-ChatGPT was used substantially as a coding assistant for this project. The user supplied the assignment brief, budget constraint and repository, created the repository, connected GitHub, configured the deployment and supplied its public URL. ChatGPT proposed the stack and architecture, generated the code and migrations, implemented and debugged the API, dispatch worker, tracking and support modules, authored the tests/simulator and documentation, ran local tests and a synthetic load test, checked dependency security, committed the implementation to GitHub and ran a live smoke test against the deployed API. ChatGPT also prepared the optional Neon database integration and its configuration tests. The user reviewed progress and performed the hosting setup.
+ChatGPT was used substantially as a coding assistant for this project. The user supplied the assignment brief, budget constraint and repository, created the repository, connected GitHub, configured the deployment and supplied its public URL. ChatGPT proposed the stack and architecture, generated the code and migrations, implemented and debugged the API, dispatch worker, tracking and support modules, authored the tests/simulator and documentation, ran local tests and a synthetic load test, checked dependency security, committed the implementation to GitHub and ran a live smoke test against the deployed API. ChatGPT also prepared the Neon database integration and its configuration tests, verified the hosted database switch and updated the blueprint. The user reviewed progress and performed the hosting setup.
 
 AI-generated decisions and code should be reviewed against the actual repository; the documented test results are from executed tests, not estimates. The runtime support feature uses deterministic grounded responses with optional Gemini function selection; the deployed demo was verified using local routing and no external model key.
 

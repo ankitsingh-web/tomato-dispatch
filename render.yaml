@@ -12,10 +12,10 @@ services:
         value: 24.14.0
       - key: NODE_ENV
         value: production
-      - key: DATABASE_URL
-        fromDatabase:
-          name: tomato-dispatch-db
-          property: connectionString
+      - key: NEON_DATABASE_URL
+        sync: false
+      - key: NEON_DATABASE_URL_UNPOOLED
+        sync: false
       - key: REDIS_URL
         fromService:
           type: keyvalue
@@ -33,8 +33,3 @@ services:
     region: singapore
     ipAllowList: []
     maxmemoryPolicy: noeviction
-databases:
-  - name: tomato-dispatch-db
-    plan: free
-    region: singapore
-    ipAllowList: []

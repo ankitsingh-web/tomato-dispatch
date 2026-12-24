@@ -13,6 +13,7 @@ import { errorHandler, notFound } from './middleware/errors.ts';
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
+  app.get('/', (_req, res) => res.redirect('/docs/'));
   app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapi));
   app.get('/openapi.json', (_req,res)=>res.json(openapi));
   app.use('/api/payments', paymentRouter);

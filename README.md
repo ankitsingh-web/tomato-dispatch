@@ -181,3 +181,46 @@ No paid API or external routing service is required. Free web instances can slee
 ## Trade-offs
 
 One API deployment and an asynchronous worker keeps the operational footprint small. Scale HTTP and workers independently later; avoid sharing a Redis instance with unrelated applications and monitor queue lag, offer expiry and failed jobs. Capacity supports up to two concurrent orders per evaluator rider; full route optimization and surge pricing are not implemented. Redis-backed rate limiting protects auth, location and support endpoints.
+
+## Evaluation deployment and access
+
+- Live API: https://tomato-dispatch-gu65.onrender.com
+- Swagger UI: https://tomato-dispatch-gu65.onrender.com/docs
+- Health: https://tomato-dispatch-gu65.onrender.com/health
+- OpenAPI: https://tomato-dispatch-gu65.onrender.com/openapi.json
+
+### Test logins
+
+The evaluator endpoint provisions fresh customer, restaurant and rider identities on demand. Use the returned tokens as Bearer credentials; there is no shared password or token committed to this public repository.
+
+For a password-based login, register a new test user with a unique email and a test password of 12–128 characters via `POST /api/auth/register`. Example body (replace email and password):
+
+```json
+{"email":"your-unique-test@example.com","password":"your-test-password-12-plus","role":"customer","location":{"lat":28.61,"lng":77.21}}
+```
+
+Then send that email/password to `POST /api/auth/login`. Roles customer, restaurant and rider are available through normal registration; evaluator fixtures generate all three role tokens. Admin creation is a separate protected database bootstrap command as documented above.
+
+### Feature status and verification
+
+| Feature | Status |
+| --- | --- |
+| M1 JWT roles, validation and error format | Implemented |
+| M2 lifecycle and idempotent checkout | Implemented; live smoke test passed |
+| M3 rider heartbeat/GEO and offline detection | Implemented; live location ping passed |
+| M4 asynchronous offer dispatch, expiry, concurrent capacity safety | Implemented; local race tests passed; live single offer discovered in 2.93 seconds |
+| M5 SSE and approximate ETA | Implemented; live snapshot passed |
+| M6 signed payment and replay rejection | Implemented; live signature/replay checks passed |
+| M7 support/tool routing and delay classification | Implemented; local routing mode verified live; optional Gemini selection not verified live |
+| G1/G2 integration tests and load simulator | 7/7 local tests passed; 100 riders and 300 deliveries in 17.158 seconds locally |
+| Bonus | Redis rate limiting implemented; optimized route batching and surge assignment not implemented |
+
+The public deployment passed a synthetic checkout → payment → READY → rider offer acceptance → pickup → SSE/support → delivery flow. The 300-order benchmark is local, not a hosted capacity guarantee. The initial free Render database expires before 31 January if deployed on 25 December. A longer-lived database is needed for the full submission window; Render free-tier cold starts and quotas remain.
+
+## AI usage log
+
+ChatGPT was used substantially as a coding assistant for this project. The user supplied the assignment brief, budget constraint and repository, created the repository, connected GitHub, configured the deployment and supplied its public URL. ChatGPT proposed the stack and architecture, generated the code and migrations, implemented and debugged the API, dispatch worker, tracking and support modules, authored the tests/simulator and documentation, ran local tests and a synthetic load test, checked dependency security, committed the implementation to GitHub and ran a live smoke test against the deployed API. The user reviewed progress and performed the hosting setup.
+
+AI-generated decisions and code should be reviewed against the actual repository; the documented test results are from executed tests, not estimates. The runtime support feature uses deterministic grounded responses with optional Gemini function selection; the deployed demo was verified using local routing and no external model key.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for diagrams, data model, transaction invariants and trade-offs.

@@ -27,9 +27,9 @@ export async function startDispatcher() {
         const {rows}=await client.query<{id:string;kind:string;entity_id:string;run_at:Date}>(`SELECT id,kind,entity_id,run_at FROM outbox
           WHERE published_at IS NULL AND run_at<=now()+interval '1 minute'
           ORDER BY run_at LIMIT 100 FOR UPDATE SKIP LOCKED`);
-        for(const event of rows){
-          await queue.add(event.kind,{entityId:event.entity_id},{jobId:event.id,delay:Math.max(0,event.run_at.getTime()-Date.now())});
-          await client.query('UPDATE outbox SET published_at=now() WHERE id=$1',[event.id]);
+        if(rows.length){
+          await queue.addBulk(rows.map(event=>({name:event.kind,data:{entityId:event.entity_id},opts:{jobId:event.id,delay:Math.max(0,event.run_at.getTime()-Date.now())}})));
+          await client.query('UPDATE outbox SET published_at=now() WHERE id=ANY($1::uuid[])',[rows.map(event=>event.id)]);
         }
       });
     } catch(err){console.error('Outbox publication failed',err)}

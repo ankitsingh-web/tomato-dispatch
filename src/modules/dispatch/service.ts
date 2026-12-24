@@ -24,7 +24,9 @@ export async function dispatchOrder(id:string) {
     if(pending)return;
     const seen=new Set((await client.query<{rider_id:string}>(
       "SELECT rider_id FROM rider_offers WHERE order_id=$1 AND status='EXPIRED' AND resolved_at > now()-interval '60 seconds'",[id])).rows.map(r=>r.rider_id));
+    const available=new Set((await client.query<{id:string}>('SELECT id FROM riders WHERE id=ANY($1::uuid[]) AND active_load+reserved_load<capacity',[candidates])).rows.map(r=>r.id));
     for(const rider of candidates){
+      if(!available.has(rider))continue;
       if(seen.has(rider))continue;
       if(!await getLocation(rider))continue;
       const reservation=await client.query('UPDATE riders SET reserved_load=reserved_load+1 WHERE id=$1 AND active_load+reserved_load<capacity RETURNING id',[rider]);

@@ -48,9 +48,10 @@ export async function startDispatcher() {
       AND NOT EXISTS (SELECT 1 FROM outbox b WHERE b.entity_id=f.id AND b.kind='expire'
         AND (b.published_at IS NULL OR b.published_at>now()-interval '15 seconds')) LIMIT 500`))
     .catch(err=>console.error('Dispatch reconciliation failed',err)),15000);
+  const prune=setInterval(()=>void db.query("DELETE FROM outbox WHERE id IN (SELECT id FROM outbox WHERE published_at<now()-interval '1 day' ORDER BY published_at LIMIT 1000)").catch(err=>console.error('Outbox pruning failed',err)),60000);
   void publish();
   return async()=>{
-    clearInterval(timer);clearInterval(cleanup);clearInterval(reconcile);
+    clearInterval(timer);clearInterval(cleanup);clearInterval(reconcile);clearInterval(prune);
     while(busy)await new Promise(resolve=>setTimeout(resolve,30));
     await worker.close();await queue.close();await connection.quit();
   };

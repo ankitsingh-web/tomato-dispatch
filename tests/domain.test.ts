@@ -20,3 +20,11 @@ test('signature validates exact bytes, timestamp and secret',()=>{
   assert.throws(()=>verifySignature(Buffer.from('{"id":"changed"}'),signature,secret),/Invalid/);
   assert.throws(()=>verifySignature(body,signature,secret,(t+301)*1000),/expired/);
 });
+
+const {distanceKm,etaSeconds}=await import('../src/modules/tracking/eta.ts');
+test('ETA decreases as rider approaches delivery',()=>{
+  const pickup={lat:28.6,lng:77.2},delivery={lat:28.62,lng:77.2};
+  assert(distanceKm(pickup,delivery)>2);
+  assert(etaSeconds(pickup,pickup,delivery,true)>etaSeconds({lat:28.61,lng:77.2},pickup,delivery,true));
+  assert.equal(etaSeconds(delivery,pickup,delivery,true),0);
+});

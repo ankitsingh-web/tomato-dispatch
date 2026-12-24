@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { notifyOrder } from '../tracking/events.ts';
 import type { PoolClient } from 'pg';
 import { env } from '../../config/env.ts';
 import { db, one, transaction } from '../../infrastructure/db.ts';
@@ -69,5 +70,6 @@ export async function acceptOffer(riderId:string,offerId:string) {
     if(!accepted.rowCount)throw new ApiError(409,'OFFER_EXPIRED','Offer has expired');
     return (await one<Order>(client,'UPDATE orders SET rider_id=$2,assigned_at=now(),updated_at=now() WHERE id=$1 RETURNING *',[order.id,riderId]))!;
   });
+  void notifyOrder(order.id);
   return publicOrder(order);
 }

@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { notifyOrder } from '../tracking/events.ts';
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { db, one, transaction } from '../../infrastructure/db.ts';
@@ -89,5 +90,6 @@ ordersRouter.post('/:id/status',async(req,res)=>{
     if(target==='READY')await client.query("INSERT INTO outbox(id,kind,entity_id) VALUES($1,'dispatch',$2)",[randomUUID(),id]);
     return row!;
   });
+  void notifyOrder(updated.id);
   res.json(publicOrder(updated));
 });

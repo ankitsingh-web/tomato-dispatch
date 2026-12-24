@@ -1,4 +1,6 @@
 import express from 'express';
+import { trackingRouter } from './modules/tracking/router.ts';
+import { supportRouter } from './modules/support/router.ts';
 import { ridersRouter } from './modules/riders/router.ts';
 import { ordersRouter } from './modules/orders/router.ts';
 import { paymentRouter } from './modules/payments/router.ts';
@@ -14,7 +16,9 @@ export function createApp() {
   app.get('/health', (_req, res) => res.json({ status: 'ok' }));
   app.use('/api/auth', authRouter);
   app.use('/api/eval', evalRouter);
+  app.use('/api/orders', trackingRouter);
   app.use('/api/orders', ordersRouter);
+  app.use('/api/support', supportRouter);
   app.use('/api/riders', ridersRouter);
   app.use(notFound);
   app.use(errorHandler);

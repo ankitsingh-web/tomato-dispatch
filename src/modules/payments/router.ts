@@ -1,4 +1,5 @@
 import { Router, raw } from 'express';
+import { notifyOrder } from '../tracking/events.ts';
 import { z } from 'zod';
 import { env } from '../../config/env.ts';
 import { one, transaction } from '../../infrastructure/db.ts';
@@ -30,5 +31,6 @@ paymentRouter.post('/webhook',raw({type:'application/json',limit:'128kb'}),async
     if(order.payment_status==='PAID')throw new ApiError(409,'ALREADY_PAID','Order was already paid');
     await client.query("UPDATE orders SET payment_status='PAID',updated_at=now() WHERE id=$1",[order.id]);
   });
+  void notifyOrder(event.data.order_id);
   res.json({received:true});
 });

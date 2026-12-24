@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { rateLimit } from '../../middleware/rateLimit.ts';
 import { db, one } from '../../infrastructure/db.ts';
 import { authenticate, authorize, requireSelf } from '../auth/auth.ts';
 import { coordinates, uuid } from '../../shared/validation.ts';
@@ -8,7 +9,7 @@ import { acceptOffer } from '../dispatch/service.ts';
 
 export const ridersRouter=Router();
 ridersRouter.use(authenticate,authorize('rider','admin'));
-ridersRouter.post('/:id/location',async(req,res)=>{
+ridersRouter.post('/:id/location',rateLimit('location',60,60),async(req,res)=>{
   const id=uuid.parse(req.params.id);
   requireSelf(req,id);
   const coords=coordinates.parse(req.body);

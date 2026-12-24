@@ -1,4 +1,5 @@
 import express from 'express';
+import { ridersRouter } from './modules/riders/router.ts';
 import { ordersRouter } from './modules/orders/router.ts';
 import { paymentRouter } from './modules/payments/router.ts';
 import { authRouter } from './modules/auth/router.ts';
@@ -14,6 +15,7 @@ export function createApp() {
   app.use('/api/auth', authRouter);
   app.use('/api/eval', evalRouter);
   app.use('/api/orders', ordersRouter);
+  app.use('/api/riders', ridersRouter);
   app.use(notFound);
   app.use(errorHandler);
   return app;

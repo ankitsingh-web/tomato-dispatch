@@ -193,6 +193,8 @@ One API deployment and an asynchronous worker keeps the operational footprint sm
 
 ## Evaluation deployment and access
 
+See [evaluation readiness and troubleshooting](docs/evaluation-readiness.md) for a non-mutating readiness check, cold-start guidance and common failure diagnostics.
+
 - Live API: https://tomato-dispatch-gu65.onrender.com
 - Swagger UI: https://tomato-dispatch-gu65.onrender.com/docs
 - Health: https://tomato-dispatch-gu65.onrender.com/health
@@ -228,7 +230,7 @@ The public deployment passed a synthetic checkout → payment → READY → ride
 
 ## AI usage log
 
-ChatGPT was used substantially as a coding assistant for this project. The user supplied the assignment brief, budget constraint and repository, created the repository, connected GitHub, configured the deployment and supplied its public URL. ChatGPT proposed the stack and architecture, generated the code and migrations, implemented and debugged the API, dispatch worker, tracking and support modules, authored the tests/simulator and documentation, ran local tests and a synthetic load test, checked dependency security, committed the implementation to GitHub and ran a live smoke test against the deployed API. ChatGPT also prepared the Neon database integration and its configuration tests, verified the hosted database switch and updated the blueprint. The user reviewed progress and performed the hosting setup.
+ChatGPT was used substantially as a coding assistant for this project. The user supplied the assignment brief, budget constraint and repository, created the repository, connected GitHub, configured the deployment and supplied its public URL. ChatGPT proposed the stack and architecture, generated the code and migrations, implemented and debugged the API, dispatch worker, tracking and support modules, authored the tests/simulator and documentation, ran local tests and a synthetic load test, checked dependency security, committed the implementation to GitHub and ran a live smoke test against the deployed API. ChatGPT also prepared the Neon database integration and its configuration tests, verified the hosted database switch, updated the blueprint and documented the evaluation readiness checklist. The user reviewed progress and performed the hosting setup.
 
 AI-generated decisions and code should be reviewed against the actual repository; the documented test results are from executed tests, not estimates. The runtime support feature uses deterministic grounded responses with optional Gemini function selection; the deployed demo was verified using local routing and no external model key.
 

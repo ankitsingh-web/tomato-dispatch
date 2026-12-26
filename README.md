@@ -134,6 +134,8 @@ The route calls `get_order_context` with the authenticated actor; it cannot answ
 
 ## Concurrency walkthrough
 
+See the [dispatch correctness walkthrough](docs/dispatch-correctness.md) for reproducible race, expiry and capacity scenarios, source references and read-only SQL consistency checks.
+
 - **Two dispatchers:** both lock the order with `SELECT ... FOR UPDATE`. The partial unique index on pending offers is an additional database guard. A rider row update reserves a slot only when `active_load + reserved_load < capacity`. The check constraint enforces this invariant independently.
 - **Two accept requests:** lock the same order, validate the offer and reservation, then atomically move reserved load to active load, mark the offer accepted and set `rider_id`. The second retry of the same accepted offer returns the existing assignment without incrementing load; a different or expired offer cannot assign it.
 - **Late accept:** compare the offer deadline to PostgreSQL's clock before and after acquiring the rider row lock. Expiry releases the reservation and queues another dispatch attempt. A recent failed rider is skipped when selecting the next offer.
@@ -230,7 +232,7 @@ The public deployment passed a synthetic checkout → payment → READY → ride
 
 ## AI usage log
 
-ChatGPT was used substantially as a coding assistant for this project. The user supplied the assignment brief, budget constraint and repository, created the repository, connected GitHub, configured the deployment and supplied its public URL. ChatGPT proposed the stack and architecture, generated the code and migrations, implemented and debugged the API, dispatch worker, tracking and support modules, authored the tests/simulator and documentation, ran local tests and a synthetic load test, checked dependency security, committed the implementation to GitHub and ran a live smoke test against the deployed API. ChatGPT also prepared the Neon database integration and its configuration tests, verified the hosted database switch, updated the blueprint and documented the evaluation readiness checklist. The user reviewed progress and performed the hosting setup.
+ChatGPT was used substantially as a coding assistant for this project. The user supplied the assignment brief, budget constraint and repository, created the repository, connected GitHub, configured the deployment and supplied its public URL. ChatGPT proposed the stack and architecture, generated the code and migrations, implemented and debugged the API, dispatch worker, tracking and support modules, authored the tests/simulator and documentation, ran local tests and a synthetic load test, checked dependency security, committed the implementation to GitHub and ran a live smoke test against the deployed API. ChatGPT also prepared the Neon database integration and its configuration tests, verified the hosted database switch, updated the blueprint and documented the evaluation readiness checklist and dispatch correctness walkthrough. The user reviewed progress and performed the hosting setup.
 
 AI-generated decisions and code should be reviewed against the actual repository; the documented test results are from executed tests, not estimates. The runtime support feature uses deterministic grounded responses with optional Gemini function selection; the deployed demo was verified using local routing and no external model key.
 

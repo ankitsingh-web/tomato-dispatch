@@ -52,6 +52,8 @@ flowchart TD
 
 ## API contract
 
+See the [API permissions and error reference](docs/api-permissions.md) for the role matrix, transition rules, machine-readable errors and client retry guidance.
+
 All protected endpoints accept `Authorization: Bearer <token>`. The actor ID is taken from the signed JWT, not a client-supplied customer ID.
 
 | Method | Path | Role / purpose |
@@ -232,7 +234,7 @@ The public deployment passed a synthetic checkout → payment → READY → ride
 
 ## AI usage log
 
-ChatGPT was used substantially as a coding assistant for this project. The user supplied the assignment brief, budget constraint and repository, created the repository, connected GitHub, configured the deployment and supplied its public URL. ChatGPT proposed the stack and architecture, generated the code and migrations, implemented and debugged the API, dispatch worker, tracking and support modules, authored the tests/simulator and documentation, ran local tests and a synthetic load test, checked dependency security, committed the implementation to GitHub and ran a live smoke test against the deployed API. ChatGPT also prepared the Neon database integration and its configuration tests, verified the hosted database switch, updated the blueprint and documented the evaluation readiness checklist and dispatch correctness walkthrough. The user reviewed progress and performed the hosting setup.
+ChatGPT was used substantially as a coding assistant for this project. The user supplied the assignment brief, budget constraint and repository, created the repository, connected GitHub, configured the deployment and supplied its public URL. ChatGPT proposed the stack and architecture, generated the code and migrations, implemented and debugged the API, dispatch worker, tracking and support modules, authored the tests/simulator and documentation, ran local tests and a synthetic load test, checked dependency security, committed the implementation to GitHub and ran a live smoke test against the deployed API. ChatGPT also prepared the Neon database integration and its configuration tests, verified the hosted database switch, updated the blueprint and documented the evaluation readiness checklist, dispatch correctness walkthrough and API permissions reference. The user reviewed progress and performed the hosting setup.
 
 AI-generated decisions and code should be reviewed against the actual repository; the documented test results are from executed tests, not estimates. The runtime support feature uses deterministic grounded responses with optional Gemini function selection; the deployed demo was verified using local routing and no external model key.
 

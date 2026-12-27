@@ -38,7 +38,11 @@ Expected health response: `{"status":"ok"}`. The health endpoint is a liveness c
 
 Render free web services can enter idle sleep. Neon has separate compute, storage, and network quotas; Redis state is volatile on its free instance. Check provider usage dashboards before evaluation, avoid continuous load tests on the hosted demo, and do not assume production-grade availability or throughput. See [Render free hosting limits](https://render.com/docs/free) and [Neon plans](https://neon.com/docs/introduction/plans).
 
-No keep-alive scheduler is required for this checklist. If a known evaluation window is available, verify readiness before that window starts. Do not modify or retry the evaluator's tests on its behalf.
+A bounded [evaluation health monitor](../.github/workflows/evaluation-health.yml) checks only the public GET /health endpoint, without writing order data or using database credentials. It is scheduled approximately every ten minutes during the immediate evaluation period (27–31 December and 1–3 January UTC), then daily from 10:30 AM to 4:30 PM IST on 4–31 January. It sends no requests after 31 January 2027 UTC. The workflow can be disabled from GitHub Actions or by setting its job-level quota safety switch to false.
+
+The January schedule represents roughly 240 active hours, or roughly 60 CU-hours at Neon's minimum 0.25 CU allocation, plus idle tails and actual workload. This is an estimate, not a consumption cap; autoscaling, other requests and delayed schedules affect real usage. Check Neon usage and pause the monitor before its compute or data-transfer quota approaches exhaustion. Scheduled GitHub jobs may be delayed, and hosting may still cold-start outside the monitoring windows or after provider restarts. A successful health check is liveness evidence only, not end-to-end readiness or a guarantee of continuous availability. Do not modify or retry the evaluator's tests on its behalf.
+
+The monitor's workflow and documentation do not modify the backend implementation, database schema, or deployment settings.
 
 ## Existing validation evidence
 
